@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciador de RPA</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-content">
+      <div class="brand">
+        <div class="brand-icon">🤖</div>
+        <div class="brand-text">
+          <h1>Gerenciador de RPA</h1>
+          <p>Painel interno para execução e controle dos processos</p>
+        </div>
+      </div>
+
+      <div class="top-chips">
+        <div class="chip">Servidor online</div>
+        <div class="chip">Ambiente interno</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="cards">
+      <div class="metric-card">
+        <div class="metric-icon icon-green">●</div>
+        <div class="metric-info">
+          <span>Servidor</span>
+          <strong style="color:#10b981;">Online</strong>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon icon-blue">◈</div>
+        <div class="metric-info">
+          <span>Status geral</span>
+          <strong id="topStatus">Aguardando</strong>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon icon-white">☼</div>
+        <div class="metric-info">
+          <span>Tema</span>
+          <div class="theme-switcher">
+            <button class="theme-btn" id="btnLight" type="button">Light</button>
+            <button class="theme-btn active" id="btnDark" type="button">Dark</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🧩</span>
+            <h2>RPAs</h2>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="rpa-list">
+            <div class="rpa-item" id="rpaEmissaoCard" onclick="abrirModalEmissao()">
+              <div class="rpa-item-top">
+                <div>
+                  <h3>RPA Emissão de Documentos</h3>
+                  <p>Abre o formulário para preenchimento dos dados do aluno e organização da emissão do documento.</p>
+                </div>
+                <div class="tag tag-blue">Abrir formulário</div>
+              </div>
+              <div class="rpa-command">Clique para abrir o formulário em pop-up</div>
+            </div>
+
+            <div class="rpa-item" id="rpaEmissao2Card" onclick="abrirModalRpa20()">
+              <div class="rpa-item-top">
+                <div>
+                  <h3>RPA Emissão de Documentos 2.0</h3>
+                  <p>Versão em lote, com estrutura em tabela para adicionar vários atendimentos antes da emissão.</p>
+                </div>
+                <div class="tag tag-blue">Abrir planilha</div>
+              </div>
+              <div class="rpa-command">Clique para abrir a planilha e adicionar atendimentos em lote</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>📌</span>
+            <h2>Painel</h2>
+          </div>
+          <button class="btn btn-secondary btn-exportar" id="btnExportarCsv" type="button">EXPORTAR CSV</button>
+        </div>
+
+        <div class="panel-body">
+          <div class="historico-cabecalho">
+            Aqui aparece o histórico dos atendimentos realizados, com nome do colaborador, documento, atendimento, aluno e horário do processo.
+          </div>
+
+          <div id="historicoContainer">
+            <div class="historico-vazio" id="historicoVazio">
+              <div>
+                <h3>Nenhum histórico ainda</h3>
+                <p>Assim que um atendimento for finalizado, ele aparecerá aqui no painel para consulta e exportação.</p>
+              </div>
+            </div>
+
+            <div class="historico-lista" id="historicoLista" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    Gerenciador de RPA • Desenvolvido por Vitor Capoia
+  </div>
+
+  <div class="modal-overlay modal-form-overlay" id="modalEmissaoOverlay">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h2>RPA Emissão de Documentos</h2>
+          <p>Preencha os dados abaixo. Esse formulário abre em pop-up, sem sair da página principal.</p>
+        </div>
+        <button class="close-btn" type="button" onclick="fecharModalEmissao()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-layout">
+          <div class="inner-card">
+            <h3>Formulário de Emissão</h3>
+
+            <div id="secaoColaborador" class="secao secao-topo-bloqueavel">
+              <h4>1. Nome do colaborador</h4>
+              <p class="secao-helper">
+                Esse campo é obrigatório. Os próximos tópicos só serão liberados após o preenchimento do nome do colaborador e a confirmação no botão.
+              </p>
+
+              <div class="grid-2 colaborador-grid">
+                <div class="campo">
+                  <label for="colaborador">Nome colaborador</label>
+                  <div class="campo-com-acao">
+                    <input type="text" id="colaborador" list="listaColaboradoresInstitucionais" autocomplete="off" placeholder="Digite o nome do colaborador responsável" />
+                    <button type="button" id="btnConfirmarColaborador" class="input-acao-btn" disabled>OK</button>
+                  </div>
+                </div>
+
+                <div class="campo campo-readonly">
+                  <label for="emailColaborador">Email institucional</label>
+                  <input type="text" id="emailColaborador" placeholder="Será preenchido automaticamente" readonly />
+                </div>
+              </div>
+
+              <p class="campo-aviso" id="avisoColaborador"></p>
+            </div>
+
+            <div id="blocoRestanteFormulario" class="conteudo-bloqueavel bloqueado">
+              <div id="secaoTipoDocumento" class="secao secao-topo-bloqueavel">
+                <h4>2. Tipo de documento</h4>
+                <div class="tipo-documento">
+                  <div class="opcao-doc">
+                    <input type="radio" id="historico" name="documento" value="Histórico Escolar" />
+                    <label for="historico">Histórico Escolar</label>
+                  </div>
+
+                  <div class="opcao-doc">
+                    <input type="radio" id="declaracao" name="documento" value="Declaração" />
+                    <label for="declaracao">Declaração</label>
+                  </div>
+
+                  <div class="opcao-doc">
+                    <input type="radio" id="ementas" name="documento" value="Ementas" />
+                    <label for="ementas">Ementas</label>
+                  </div>
+                </div>
+
+                <div id="secaoComplementosHistorico" class="secao-subtipos-declaracao secao-complementos-historico oculta">
+                  <button type="button" id="toggleComplementosHistorico" class="subtipo-toggle" aria-expanded="false">
+                    <span class="subtipo-titulo">Complementos do histórico (opcional)</span>
+                    <span class="subtipo-seta">⌄</span>
+                  </button>
+
+                  <div id="conteudoComplementosHistorico" class="subtipo-conteudo oculta">
+                    <div class="historico-complementos-lista">
+                      <label class="historico-complemento-item" for="historicoComplementoEmenta">
+                        <input type="checkbox" id="historicoComplementoEmenta" name="historicoComplemento" value="Ementa" />
+                        <span>Ementa</span>
+                      </label>
+
+                      <label class="historico-complemento-item" for="historicoComplementoReferencias">
+                        <input type="checkbox" id="historicoComplementoReferencias" name="historicoComplemento" value="Referências" />
+                        <span>Referências</span>
+                      </label>
+
+                      <label class="historico-complemento-item" for="historicoComplementoConvalidacoes">
+                        <input type="checkbox" id="historicoComplementoConvalidacoes" name="historicoComplemento" value="Convalidações" />
+                        <span>Convalidações</span>
+                      </label>
+
+                      <label class="historico-complemento-item" for="historicoComplementoCoeficiente">
+                        <input type="checkbox" id="historicoComplementoCoeficiente" name="historicoComplemento" value="Coeficiente do curso" />
+                        <span>Coeficiente do curso</span>
+                      </label>
+
+                      <label class="historico-complemento-item" for="historicoComplementoDisciplinaExtra">
+                        <input type="checkbox" id="historicoComplementoDisciplinaExtra" name="historicoComplemento" value="Disciplina Extra-Curricular" />
+                        <span>Disciplina Extra-Curricular</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="secaoTiposDeclaracao" class="secao-subtipos-declaracao oculta">
+                  <button type="button" id="toggleTiposDeclaracao" class="subtipo-toggle" aria-expanded="false">
+                    <span class="subtipo-titulo">Escolha o tipo de declaração</span>
+                    <span class="subtipo-seta">⌄</span>
+                  </button>
+
+                  <div id="conteudoTiposDeclaracao" class="subtipo-conteudo oculta">
+                    <div class="tipos-declaracao">
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoFrequencia" name="declaracaoTipo" value="Atestado de Frequência" />
+                      <label for="declaracaoFrequencia">Atestado de Frequência</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoMatricula" name="declaracaoTipo" value="Atestado de Matrícula" />
+                      <label for="declaracaoMatricula">Atestado de Matrícula</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoCoeficiente" name="declaracaoTipo" value="Atestado de Coeficiente" />
+                      <label for="declaracaoCoeficiente">Atestado de Coeficiente</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoSemestralidade" name="declaracaoTipo" value="Declaração de Semestralidade" />
+                      <label for="declaracaoSemestralidade">Declaração de Semestralidade</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoAdimplencia" name="declaracaoTipo" value="Declaração de Adimplência" />
+                      <label for="declaracaoAdimplencia">Declaração de Adimplência</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoVinculo" name="declaracaoTipo" value="Declaração de Vínculo" />
+                      <label for="declaracaoVinculo">Declaração de Vínculo</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoComparecimento" name="declaracaoTipo" value="Declaração de Comparecimento" />
+                      <label for="declaracaoComparecimento">Declaração de Comparecimento</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoCertidaoConclusao" name="declaracaoTipo" value="Certidão de Conclusão de Curso" />
+                      <label for="declaracaoCertidaoConclusao">Certidão de Conclusão de Curso</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoAtestadoConclusao" name="declaracaoTipo" value="Atestado de Conclusão de Curso" />
+                      <label for="declaracaoAtestadoConclusao">Atestado de Conclusão de Curso</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoCref" name="declaracaoTipo" value="Declaração do CREF" />
+                      <label for="declaracaoCref">Declaração do CREF</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoTcc" name="declaracaoTipo" value="Declaração de TCC" />
+                      <label for="declaracaoTcc">Declaração de TCC</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoBiomedicina" name="declaracaoTipo" value="Declaração - Biomedicina" />
+                      <label for="declaracaoBiomedicina">Declaração - Biomedicina</label>
+                    </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="secaoDadosAtendimento" class="secao secao-topo-bloqueavel">
+                <h4>3. Dados do atendimento</h4>
+                <div class="grid-3 atendimento-grid">
+                  <div class="campo">
+                    <label for="origem">Origem do atendimento</label>
+                    <select id="origem">
+                      <option value="">Selecione</option>
+                      <option value="Sydle One">Sydle One</option>
+                      <option value="SAE">SAE</option>
+                    </select>
+                  </div>
+
+                  <div class="campo">
+                    <label for="atendimento">Ticket / SAE</label>
+                    <input type="text" id="atendimento" placeholder="Ex.: 22026030986206 ou 4462954" />
+                  </div>
+
+                  <div class="campo">
+                    <label for="ra">RA Aluno</label>
+                    <input type="text" id="ra" placeholder="Digite o RA do aluno" />
+                  </div>
+                </div>
+
+                <div class="busca-aluno-linha">
+                  <div class="busca-aluno-acao">
+                    <button class="btn btn-primary" id="btnBuscarAluno" type="button" disabled>Buscar Aluno</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="secaoValidacaoAluno" class="secao conteudo-bloqueavel bloqueado secao-validacao-aluno oculta">
+                <h4>4. Validação do aluno</h4>
+                <p class="secao-helper validacao-helper">
+                  Depois que você clicar em <strong>Buscar Aluno</strong>, essa etapa aparecerá para validar os dados trazidos pelo bot. Enquanto a integração real não estiver pronta, o fluxo segue em modo visual para conferência.
+                </p>
+
+                <div class="grid-2">
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="nome">Nome completo</label>
+                      <input type="text" id="nome" placeholder="Digite o nome completo" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarNome">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarNome">Editar</button>
+                    </div>
+                  </div>
+
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="rg">RG</label>
+                      <input type="text" id="rg" placeholder="Digite o RG" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarRg">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarRg">Editar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 14px;">
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="orgao">Órgão emissor</label>
+                      <input type="text" id="orgao" placeholder="Ex.: SSP/PR" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarOrgao">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarOrgao">Editar</button>
+                    </div>
+                  </div>
+
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="estadoCivil">Estado civil</label>
+                      <select id="estadoCivil">
+                        <option value="">Selecione</option>
+                        <option value="Solteiro">Solteiro</option>
+                        <option value="Casado">Casado</option>
+                        <option value="Divorciado">Divorciado</option>
+                        <option value="União estável">União estável</option>
+                      </select>
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarEstadoCivil">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarEstadoCivil">Editar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 14px;">
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="nascimento">Data de nascimento</label>
+                      <input type="date" id="nascimento" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarNascimento">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarNascimento">Editar</button>
+                    </div>
+                  </div>
+
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="cpf">CPF</label>
+                      <input type="text" id="cpf" placeholder="Digite o CPF" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarCpf">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarCpf">Editar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 14px;">
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="estado">Naturalidade - Estado</label>
+                      <input type="text" id="estado" placeholder="Ex.: PR" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarEstado">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarEstado">Editar</button>
+                    </div>
+                  </div>
+
+                  <div class="validacao-item">
+                    <div class="campo">
+                      <label for="cidade">Naturalidade - Cidade</label>
+                      <input type="text" id="cidade" placeholder="Ex.: Maringá" />
+                    </div>
+                    <div class="validacao-acoes">
+                      <button type="button" class="mini-btn" id="btnConfirmarCidade">OK</button>
+                      <button type="button" class="mini-btn" id="btnEditarCidade">Editar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="secao">
+                <h4>5. Ações</h4>
+                <div class="botoes">
+                  <button class="btn btn-primary" id="btnEmitir" type="button">Emitir Histórico Escolar</button>
+                  <button class="btn btn-disabled" id="btnResponder" type="button" disabled>Responder Atendimento</button>
+                  <button class="btn btn-secondary" id="btnLimpar" type="button">Limpar Campos</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inner-card">
+            <h3>Status do Processo</h3>
+
+            <div class="status-box">
+              <div class="status-item">
+                <strong>Colaborador responsável</strong>
+                <span id="statusColaborador">Ainda não preenchido</span>
+              </div>
+
+              <div class="status-item">
+                <strong>Documento selecionado</strong>
+                <span id="statusDocumento">Histórico Escolar</span>
+              </div>
+
+              <div class="status-item">
+                <strong>Atendimento informado</strong>
+                <span id="statusAtendimento">Ainda não preenchido</span>
+              </div>
+
+              <div class="status-item">
+                <strong>Aluno</strong>
+                <span id="statusAluno">Ainda não preenchido</span>
+              </div>
+
+              <div class="status-item">
+                <strong>Status atual</strong>
+                <span id="statusAtual">Aguardando confirmação do colaborador</span>
+                <div class="status-badge" id="badgeStatus">Bloqueado</div>
+              </div>
+            </div>
+
+            <div class="observacao">
+              Esse formulário ainda está em modo visual. No próximo passo, a gente pode ligar ele ao Python e à automação real.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay modal-confirmacao-overlay" id="modalConfirmacaoOverlay">
+    <div class="modal modal-confirmacao" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h2>Confirmação do Atendimento</h2>
+          <p>Revise a resposta e o arquivo antes de realizar o atendimento final.</p>
+        </div>
+        <button class="close-btn" type="button" onclick="fecharModalConfirmacao()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="confirmacao-topo">
+          <div>
+            <strong>Atendimento que será respondido</strong>
+            <span id="confirmacaoAtendimentoTopo">Ainda não informado</span>
+          </div>
+          <div>
+            <strong>Documento vinculado</strong>
+            <span id="confirmacaoDocumentoTopo">Histórico Escolar</span>
+          </div>
+        </div>
+
+        <div class="confirmacao-grid">
+          <div class="inner-card">
+            <h3>Resposta que será enviada</h3>
+
+            <textarea id="confirmacaoResposta" class="resposta-box" readonly></textarea>
+
+            <div class="arquivo-card">
+              <strong>Arquivo gerado para conferência</strong>
+              <a href="#" id="confirmacaoArquivoNome" class="arquivo-link">arquivo_ainda_nao_gerado.pdf</a>
+              <div class="arquivo-info" id="confirmacaoArquivoInfo">
+                Arquivo preparado em modo visual para futura integração com o bot de emissão.
+              </div>
+            </div>
+
+            <div class="confirmacao-acoes-pequenas">
+              <button type="button" class="mini-btn" id="btnConfirmarResposta">Resposta confirmada</button>
+              <button type="button" class="mini-btn" id="btnConfirmarDocumento">Documento confirmado</button>
+              <button type="button" class="mini-btn" id="btnEditarResposta">Editar resposta</button>
+              <button type="button" class="mini-btn" id="btnEditarArquivo">Editar arquivo</button>
+            </div>
+
+            <input type="file" id="inputArquivoManual" class="arquivo-input-oculto" />
+          </div>
+
+          <div class="inner-card">
+            <h3>Validação final</h3>
+
+            <div class="confirmacao-status-card">
+              <strong>Status da resposta</strong>
+              <span id="statusConfirmacaoResposta">Aguardando confirmação da resposta</span>
+            </div>
+
+            <div class="confirmacao-status-card">
+              <strong>Status do documento</strong>
+              <span id="statusConfirmacaoDocumento">Aguardando confirmação do documento</span>
+            </div>
+
+            <div class="confirmacao-status-card">
+              <strong>Status do atendimento</strong>
+              <span id="statusConfirmacaoFinal">
+                Assim que a resposta e o documento forem confirmados, o botão final ficará disponível para futura execução do bot.
+              </span>
+            </div>
+
+            <div class="observacao">
+              Essa etapa está sendo preparada para a futura automação do atendimento. Por enquanto, ela funciona como tela de revisão e confirmação.
+            </div>
+
+            <div class="confirmacao-final">
+              <button type="button" class="btn btn-disabled" id="btnRealizarAtendimento" disabled>
+                Realizar Atendimento
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay modal-preview-overlay" id="modalPreviewOverlay">
+    <div class="modal modal-preview" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h2>Visualização do Documento</h2>
+          <p>Pré-visualização preparada para a futura etapa de integração com o bot gerador do arquivo.</p>
+        </div>
+        <button class="close-btn" type="button" onclick="fecharModalPreview()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="preview-toolbar">
+          <div class="preview-toolbar-info">
+            <strong id="previewDocumentoNome">arquivo_ainda_nao_gerado.pdf</strong>
+            <span id="previewDocumentoInfo">O documento emitido ficará disponível aqui para visualização e download.</span>
+          </div>
+
+          <div class="preview-toolbar-acoes">
+            <button class="btn btn-primary" type="button" id="btnBaixarPreviewDocumento">Baixar Documento</button>
+          </div>
+        </div>
+
+        <div class="preview-frame-wrap" id="previewFrameWrap">
+          <iframe id="previewDocumentoFrame" class="preview-frame" title="Visualização do documento"></iframe>
+        </div>
+
+        <div class="preview-documento oculta" id="previewDocumentoConteudo"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay modal-form-overlay" id="modalRpa20Overlay">
+    <div class="modal modal-rpa20" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h2>RPA Emissão de Documentos 2.0</h2>
+          <p>Adicione vários atendimentos em formato de tabela para emissão em lote.</p>
+        </div>
+        <button class="close-btn" type="button" onclick="fecharModalRpa20()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="rpa20-topbar">
+          <button class="btn btn-primary" type="button" onclick="abrirWizardRpa20()">+ Adicionar atendimento</button>
+          <button class="btn btn-secondary" type="button" id="btnEditarLinhaRpa20">Editar</button>
+          <button class="btn btn-secondary" type="button" id="btnEmitirDocumentosRpa20">Emitir Documentos</button>
+          <button class="btn btn-secondary" type="button" id="btnResponderAtendimentosRpa20">Responder Atendimentos</button>
+          <button class="btn btn-secondary" type="button" id="btnLimparPlanilhaRpa20">Limpar</button>
+        </div>
+
+        <div class="rpa20-status-strip">
+          <div class="rpa20-status-card">
+            <strong>Total na planilha</strong>
+            <span id="rpa20TotalLinhas">0</span>
+          </div>
+          <div class="rpa20-status-card">
+            <strong>Documentos emitidos</strong>
+            <span id="rpa20TotalEmitidos">0</span>
+          </div>
+          <div class="rpa20-status-card">
+            <strong>Prontos para responder</strong>
+            <span id="rpa20TotalProntos">0</span>
+          </div>
+        </div>
+
+        <div class="rpa20-table-wrapper">
+          <table class="rpa20-table">
+            <thead>
+              <tr>
+                <th>Selecionar</th>
+                <th>Colaborador</th>
+                <th>Documento</th>
+                <th>Origem</th>
+                <th>Ticket / SAE</th>
+                <th>RA</th>
+                <th>Nome Aluno</th>
+                <th>Estado Civil</th>
+                <th>RG</th>
+                <th>Órgão Emissor</th>
+                <th>Data de Nascimento</th>
+                <th>CPF</th>
+                <th>Naturalidade - Estado</th>
+                <th>Naturalidade - Cidade</th>
+              </tr>
+            </thead>
+            <tbody id="rpa20TabelaBody">
+              <tr id="rpa20TabelaVazia">
+                <td colspan="14" class="rpa20-empty">
+                  Nenhum atendimento adicionado ainda. Clique em <strong>+ Adicionar atendimento</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="observacao">
+          Use esse fluxo para montar a fila do dia. Depois clique em <strong>Emitir Documentos</strong> e, em seguida, em <strong>Responder Atendimentos</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay modal-form-overlay" id="modalWizardRpa20Overlay">
+    <div class="modal modal-wizard-rpa20" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h2>Novo atendimento em lote</h2>
+          <p>Use a mesma lógica do formulário principal, mas adicionando cada aluno na planilha para emissão em lote.</p>
+        </div>
+        <button class="close-btn" type="button" onclick="fecharWizardRpa20()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="inner-card rpa20-form-card">
+          <div id="secaoColaboradorRpa20" class="secao secao-topo-bloqueavel">
+            <h4>1. Nome do colaborador</h4>
+            <p class="secao-helper">
+              Esse campo é obrigatório. Os próximos tópicos só serão liberados após o preenchimento do nome do colaborador e a confirmação.
+            </p>
+
+            <div class="grid-2 colaborador-grid">
+              <div class="campo">
+                <label for="colaboradorRpa20">Nome colaborador</label>
+                <div class="campo-com-acao">
+                  <input type="text" id="colaboradorRpa20" list="listaColaboradoresInstitucionais" autocomplete="off" placeholder="Digite o nome do colaborador responsável" />
+                  <button type="button" id="btnConfirmarColaboradorRpa20" class="input-acao-btn" disabled>OK</button>
+                </div>
+              </div>
+
+              <div class="campo campo-readonly">
+                <label for="emailColaboradorRpa20">Email institucional</label>
+                <input type="text" id="emailColaboradorRpa20" placeholder="Será preenchido automaticamente" readonly />
+              </div>
+            </div>
+
+            <p class="campo-aviso" id="avisoColaboradorRpa20"></p>
+          </div>
+
+          <div id="blocoRestanteFormularioRpa20" class="conteudo-bloqueavel bloqueado">
+            <div id="secaoTipoDocumentoRpa20" class="secao secao-topo-bloqueavel">
+              <h4>2. Tipo de documento</h4>
+              <div class="tipo-documento">
+                <div class="opcao-doc">
+                  <input type="radio" id="historicoRpa20" name="documentoRpa20" value="Histórico Escolar" />
+                  <label for="historicoRpa20">Histórico Escolar</label>
+                </div>
+
+                <div class="opcao-doc">
+                  <input type="radio" id="declaracaoRpa20" name="documentoRpa20" value="Declaração" />
+                  <label for="declaracaoRpa20">Declaração</label>
+                </div>
+
+                <div class="opcao-doc">
+                  <input type="radio" id="ementasRpa20" name="documentoRpa20" value="Ementas" />
+                  <label for="ementasRpa20">Ementas</label>
+                </div>
+              </div>
+
+              <div id="secaoComplementosHistoricoRpa20" class="secao-subtipos-declaracao secao-complementos-historico oculta">
+                <button type="button" id="toggleComplementosHistoricoRpa20" class="subtipo-toggle" aria-expanded="false">
+                  <span class="subtipo-titulo">Complementos do histórico (opcional)</span>
+                  <span class="subtipo-seta">⌄</span>
+                </button>
+
+                <div id="conteudoComplementosHistoricoRpa20" class="subtipo-conteudo oculta">
+                  <div class="historico-complementos-lista">
+                    <label class="historico-complemento-item" for="historicoComplementoEmentaRpa20">
+                      <input type="checkbox" id="historicoComplementoEmentaRpa20" name="historicoComplementoRpa20" value="Ementa" />
+                      <span>Ementa</span>
+                    </label>
+
+                    <label class="historico-complemento-item" for="historicoComplementoReferenciasRpa20">
+                      <input type="checkbox" id="historicoComplementoReferenciasRpa20" name="historicoComplementoRpa20" value="Referências" />
+                      <span>Referências</span>
+                    </label>
+
+                    <label class="historico-complemento-item" for="historicoComplementoConvalidacoesRpa20">
+                      <input type="checkbox" id="historicoComplementoConvalidacoesRpa20" name="historicoComplementoRpa20" value="Convalidações" />
+                      <span>Convalidações</span>
+                    </label>
+
+                    <label class="historico-complemento-item" for="historicoComplementoCoeficienteRpa20">
+                      <input type="checkbox" id="historicoComplementoCoeficienteRpa20" name="historicoComplementoRpa20" value="Coeficiente do curso" />
+                      <span>Coeficiente do curso</span>
+                    </label>
+
+                    <label class="historico-complemento-item" for="historicoComplementoDisciplinaExtraRpa20">
+                      <input type="checkbox" id="historicoComplementoDisciplinaExtraRpa20" name="historicoComplementoRpa20" value="Disciplina Extra-Curricular" />
+                      <span>Disciplina Extra-Curricular</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div id="secaoTiposDeclaracaoRpa20" class="secao-subtipos-declaracao oculta">
+                <button type="button" id="toggleTiposDeclaracaoRpa20" class="subtipo-toggle" aria-expanded="false">
+                  <span class="subtipo-titulo">Escolha o tipo de declaração</span>
+                  <span class="subtipo-seta">⌄</span>
+                </button>
+
+                <div id="conteudoTiposDeclaracaoRpa20" class="subtipo-conteudo oculta">
+                  <div class="tipos-declaracao">
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoFrequenciaRpa20" name="declaracaoTipoRpa20" value="Atestado de Frequência" />
+                      <label for="declaracaoFrequenciaRpa20">Atestado de Frequência</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoMatriculaRpa20" name="declaracaoTipoRpa20" value="Atestado de Matrícula" />
+                      <label for="declaracaoMatriculaRpa20">Atestado de Matrícula</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoCoeficienteRpa20" name="declaracaoTipoRpa20" value="Atestado de Coeficiente" />
+                      <label for="declaracaoCoeficienteRpa20">Atestado de Coeficiente</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoSemestralidadeRpa20" name="declaracaoTipoRpa20" value="Declaração de Semestralidade" />
+                      <label for="declaracaoSemestralidadeRpa20">Declaração de Semestralidade</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoAdimplenciaRpa20" name="declaracaoTipoRpa20" value="Declaração de Adimplência" />
+                      <label for="declaracaoAdimplenciaRpa20">Declaração de Adimplência</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoVinculoRpa20" name="declaracaoTipoRpa20" value="Declaração de Vínculo" />
+                      <label for="declaracaoVinculoRpa20">Declaração de Vínculo</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoComparecimentoRpa20" name="declaracaoTipoRpa20" value="Declaração de Comparecimento" />
+                      <label for="declaracaoComparecimentoRpa20">Declaração de Comparecimento</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoCertidaoConclusaoRpa20" name="declaracaoTipoRpa20" value="Certidão de Conclusão de Curso" />
+                      <label for="declaracaoCertidaoConclusaoRpa20">Certidão de Conclusão de Curso</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoAtestadoConclusaoRpa20" name="declaracaoTipoRpa20" value="Atestado de Conclusão de Curso" />
+                      <label for="declaracaoAtestadoConclusaoRpa20">Atestado de Conclusão de Curso</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoCrefRpa20" name="declaracaoTipoRpa20" value="Declaração do CREF" />
+                      <label for="declaracaoCrefRpa20">Declaração do CREF</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoTccRpa20" name="declaracaoTipoRpa20" value="Declaração de TCC" />
+                      <label for="declaracaoTccRpa20">Declaração de TCC</label>
+                    </div>
+
+                    <div class="opcao-declaracao">
+                      <input type="radio" id="declaracaoBiomedicinaRpa20" name="declaracaoTipoRpa20" value="Declaração - Biomedicina" />
+                      <label for="declaracaoBiomedicinaRpa20">Declaração - Biomedicina</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="secaoDadosAtendimentoRpa20" class="secao secao-topo-bloqueavel">
+              <h4>3. Dados do atendimento</h4>
+              <div class="grid-3 atendimento-grid">
+                <div class="campo">
+                  <label for="origemRpa20">Origem do atendimento</label>
+                  <select id="origemRpa20">
+                    <option value="">Selecione</option>
+                    <option value="Sydle One">Sydle One</option>
+                    <option value="SAE">SAE</option>
+                  </select>
+                </div>
+
+                <div class="campo">
+                  <label for="atendimentoRpa20">Ticket / SAE</label>
+                  <input type="text" id="atendimentoRpa20" placeholder="Ex.: 22026030986206 ou 4462954" />
+                </div>
+
+                <div class="campo">
+                  <label for="raRpa20">RA Aluno</label>
+                  <input type="text" id="raRpa20" placeholder="Digite o RA do aluno" />
+                </div>
+              </div>
+
+              <div class="busca-aluno-linha">
+                <div class="busca-aluno-acao">
+                  <button class="btn btn-primary" id="btnBuscarAlunoRpa20" type="button" disabled>Buscar Aluno</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="secaoValidacaoAlunoRpa20" class="secao conteudo-bloqueavel bloqueado secao-validacao-aluno oculta">
+              <h4>4. Validação do aluno</h4>
+              <p class="secao-helper validacao-helper">
+                Depois que você clicar em <strong>Buscar Aluno</strong>, essa etapa aparecerá para validar os dados trazidos pelo bot. Enquanto a integração real não estiver pronta, o fluxo segue em modo visual para conferência.
+              </p>
+
+              <div class="grid-2">
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="nomeRpa20">Nome completo</label>
+                    <input type="text" id="nomeRpa20" placeholder="Digite o nome completo" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarNomeRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarNomeRpa20">Editar</button>
+                  </div>
+                </div>
+
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="rgRpa20">RG</label>
+                    <input type="text" id="rgRpa20" placeholder="Digite o RG" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarRgRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarRgRpa20">Editar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top: 14px;">
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="orgaoRpa20">Órgão emissor</label>
+                    <input type="text" id="orgaoRpa20" placeholder="Ex.: SSP/PR" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarOrgaoRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarOrgaoRpa20">Editar</button>
+                  </div>
+                </div>
+
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="estadoCivilRpa20">Estado civil</label>
+                    <select id="estadoCivilRpa20">
+                      <option value="">Selecione</option>
+                      <option value="Solteiro">Solteiro</option>
+                      <option value="Casado">Casado</option>
+                      <option value="Divorciado">Divorciado</option>
+                      <option value="União estável">União estável</option>
+                    </select>
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarEstadoCivilRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarEstadoCivilRpa20">Editar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top: 14px;">
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="nascimentoRpa20">Data de nascimento</label>
+                    <input type="date" id="nascimentoRpa20" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarNascimentoRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarNascimentoRpa20">Editar</button>
+                  </div>
+                </div>
+
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="cpfRpa20">CPF</label>
+                    <input type="text" id="cpfRpa20" placeholder="Digite o CPF" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarCpfRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarCpfRpa20">Editar</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top: 14px;">
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="estadoRpa20">Naturalidade - Estado</label>
+                    <input type="text" id="estadoRpa20" placeholder="Ex.: PR" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarEstadoRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarEstadoRpa20">Editar</button>
+                  </div>
+                </div>
+
+                <div class="validacao-item">
+                  <div class="campo">
+                    <label for="cidadeRpa20">Naturalidade - Cidade</label>
+                    <input type="text" id="cidadeRpa20" placeholder="Ex.: Maringá" />
+                  </div>
+                  <div class="validacao-acoes">
+                    <button type="button" class="mini-btn" id="btnConfirmarCidadeRpa20">OK</button>
+                    <button type="button" class="mini-btn" id="btnEditarCidadeRpa20">Editar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wizard-acoes">
+          <button class="btn btn-secondary" type="button" id="btnWizardVoltarRpa20">Fechar</button>
+          <button class="btn btn-secondary" type="button" id="btnWizardProximoRpa20">Limpar</button>
+          <button class="btn btn-success" type="button" id="btnWizardConfirmarRpa20">Adicionar à planilha</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay modal-confirmacao-overlay" id="modalRespostaLoteRpa20Overlay">
+    <div class="modal modal-resposta-lote-rpa20" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <h2>Responder Atendimentos - RPA 2.0</h2>
+          <p>Confirme os documentos e as respostas antes de finalizar os atendimentos em lote.</p>
+        </div>
+        <button class="close-btn" type="button" onclick="fecharModalRespostaLoteRpa20()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="confirmacao-topo">
+          <div>
+            <strong>Total de atendimentos</strong>
+            <span id="rpa20ResumoAtendimentos">0</span>
+          </div>
+          <div>
+            <strong>Documentos prontos</strong>
+            <span id="rpa20ResumoDocumentos">0</span>
+          </div>
+        </div>
+
+        <div class="inner-card">
+          <h3>Resposta padrão do lote</h3>
+          <textarea id="respostaLoteTextoRpa20" class="resposta-box" readonly></textarea>
+
+          <div class="confirmacao-acoes-pequenas">
+            <button type="button" class="mini-btn" id="btnConfirmarRespostasLoteRpa20">Respostas confirmadas</button>
+            <button type="button" class="mini-btn" id="btnConfirmarDocumentosLoteRpa20">Documentos confirmados</button>
+            <button type="button" class="mini-btn" id="btnEditarRespostaLoteRpa20">Editar resposta</button>
+          </div>
+        </div>
+
+        <div class="lote-lista" id="listaRespostaLoteRpa20"></div>
+
+        <input type="file" id="inputArquivoManualRpa20" class="arquivo-input-oculto" accept=".pdf,application/pdf" />
+
+        <div class="confirmacao-final" style="margin-top:20px;">
+          <button type="button" class="btn btn-disabled" id="btnRealizarAtendimentosLoteRpa20" disabled>
+            Realizar Atendimentos
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="listaColaboradoresInstitucionais"></datalist>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <h3 id="loadingTitulo">Carregando...</h3>
+      <p id="loadingTexto">Aguarde enquanto o processo está sendo executado.</p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/rpa1.js"></script>
+  <script src="js/rpa2.js"></script>
+</body>
+</html>
